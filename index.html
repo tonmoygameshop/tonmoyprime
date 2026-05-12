@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tonmoy Prime</title>
+    <!-- Ad SDK Script -->
+    <script src='//libtl.com/sdk.js' data-zone='10993519' data-sdk='show_10993519'></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@400&family=Roboto:wght@300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 4-Color Gradient Background */
+            --bg-gradient: linear-gradient(45deg, #0000ff, #ff69b4, #87ceeb, #800000);
+            --text-light: #ffffff;
+            --text-dark: #000000;
+            --font-highlights: 'Montserrat', sans-serif;
+            --font-app: 'Poppins', sans-serif;
+            --font-details: 'Roboto', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: var(--font-app);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Search --- */
+        header { padding: 20px; text-align: center; }
+        .app-title { font-family: var(--font-highlights); font-size: 28px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .search-bar { width: 100%; padding: 12px 20px; border-radius: 25px; border: none; outline: none; font-size: 16px; background: rgba(255, 255, 255, 0.9); color: var(--text-dark); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        /* --- Main Content --- */
+        .container { padding: 10px; padding-bottom: 100px; }
+        .category-section { margin-bottom: 25px; }
+        .category-title { font-family: var(--font-highlights); font-size: 20px; margin: 15px 0 10px 10px; border-left: 4px solid #fff; padding-left: 10px; }
+        .movie-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .movie-card { cursor: pointer; transition: transform 0.3s ease; }
+        .movie-card:active { transform: scale(0.95); }
+        .poster { width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.3); background: #222; }
+
+        /* --- Details Page --- */
+        #details-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-gradient); z-index: 1000; display: none; overflow-y: auto; padding: 20px; }
+        .back-btn { background: #fff; color: #000; border: none; padding: 8px 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; cursor: pointer; }
+        .details-content { display: flex; flex-direction: column; gap: 20px; }
+        .details-top { display: flex; gap: 20px; }
+        .details-poster { width: 40%; aspect-ratio: 2 / 3; border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+        .watch-section { width: 60%; }
+        .watch-now-btn { display: block; background: #e50914; color: white; text-decoration: none; text-align: center; padding: 12px; border-radius: 5px; font-weight: bold; font-family: var(--font-highlights); margin-bottom: 15px; }
+        .info-list { font-family: var(--font-details); list-style: none; background: rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 10px; }
+        .info-list li { margin-bottom: 8px; font-size: 14px; color: #fff; }
+        .info-list b { color: #000; background: #fff; padding: 0 4px; border-radius: 2px; margin-right: 5px; font-size: 12px; }
+
+        /* --- Footer --- */
+        footer { width: 100%; margin-top: 30px; }
+        .footer-img { width: 100%; display: block; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div id="main-ui">
+        <header>
+            <h1 class="app-title">Tonmoy Prime</h1>
+        </header>
+        <div class="container" id="category-container"></div>
+        <footer>
+            <img src="footers.jpg" alt="Footer" class="footer-img">
+        </footer>
+    </div>
+
+    <!-- Details Page Overlay -->
+    <div id="details-page">
+        <button class="back-btn" onclick="closeDetails()">← Back</button>
+        <div id="movie-details-info" class="details-content"></div>
+        <h3 class="category-title">Recommended For You</h3>
+        <div class="movie-grid" id="more-movies-grid"></div>
+    </div>
+
+    <script>
+        // --- Movie Data with Individual Video Links ---
+        const defaultVideo = "https://youtu.be/87Z6RijmEDI?si=MC-IUciWcroNkDG8";
+
+const movieData = [
+    { id: 1, title: "Sankranthiki Vasthunam", cat: "Hindi", img: "movie12.jpg", actor: "Venkatesh, Aishwarya Rajesh, Meenakshi Chaudhary", dir: "Anil Ravipudi", boxOffice: "₹200Cr", year: "2025", videoUrl: "https://youtu.be/Tu70w4SgRNo?si=Ig0EdhFhW3NPPOnh" },
+    { id: 2, title: "Raanjhana", cat: "Hindi", img: "movie11.jpg", actor: "Dhanush – Kundan Shankar", dir: "by Aanand L. Rai", boxOffice: "₹200Cr", year: "2013", videoUrl: "https://youtu.be/Tu70w4SgRNo?si=Ig0EdhFhW3NPPOnh" },
+    { id: 3, title: "Mujhse Shaadi Karogi", cat: "Hindi", img: "movie10.jpg", actor: "Salman Khan – Sameer Malhotra", dir: "by David Dhawan", boxOffice: "₹200Cr", year: "2004", videoUrl: "https://youtu.be/b0KQS_Xku54?si=S6K-lQT34JWb8AIh" },
+    { id: 4, title: "Bhool Bhulaiyaa", cat: "Hindi", img: "movie4.jpg", actor: "Akshay Kumar – Dr. Aditya Srivastava", dir: "Priyadarshan", boxOffice: "₹200Cr", year: "2007", videoUrl: "https://youtu.be/jzYxbnHHhY4?si=g1OkDcAsgtbzkz-i" },
+    { id: 5, title: "De Dana Dan", cat: "Hindi", img: "movie5.jpg", actor: "Akshay Kumar – Nitin Bankar", dir: "Priyadarshan", boxOffice: "₹150Cr", year: "2009", videoUrl: "https://youtu.be/lRm6tYF_MoM?si=BLwufQlnBuUdBMVw" },
+    { id: 6, title: "Bodyguard", cat: "Hindi", img: "movie6.jpg", actor: "Salman Khan – Lovely Singh", dir: "by Siddique", boxOffice: "₹400Cr", year: "2011", videoUrl: "https://youtu.be/49I2G6VVrnw?si=JtxKZTSyholzBssq" },
+    { id: 7, title: "Borbaad", cat: "Bangla", img: "movie15.jpg", actor: "Shakib Khan & Courtney Coffey", dir: "Ajker Tufan", boxOffice: "৳8Cr", year: "2025", videoUrl: "https://youtu.be/3MZvTiJl6Lw?si=RjZlczkNIBuq1cb-" },
+    { id: 8, title: "Rajkumar", cat: "Bangla", img: "movie14.jpg", actor: "Shakib Khan & Courtney Coffey", dir: "Himel Ashraf", boxOffice: "৳8Cr", year: "2024", videoUrl: "https://youtu.be/_xIew44lemg?si=DtPiSbzfM90eqMZQ" },
+    { id: 9, title: "BAAZI", cat: "Bangla", img: "movie13.jpg", actor: "Jeet, Mimi Chakraborty, Sabyasachi Chakraborty", dir: "Anshuman Pratyush ", boxOffice: "৳8Cr", year: "2019", videoUrl: "https://youtu.be/LvZluB2Sp38?si=T0wpShm9At756_p8" },
+    { id: 10, title: "Love Express", cat: "Bangla", img: "movie7.jpg", actor: "Dev, Nusrat Jahan, Victor Banerjee", dir: "Rajiv Kumar Biswas", boxOffice: "৳10Cr", year: "2016", videoUrl: "https://youtu.be/7cyoDBxmCNY?si=zMQfmpAeFDZyXIrM" },
+    { id: 11, title: "Miss Call", cat: "Bangla", img: "movie8.jpg", actor: "Soham Chakraborty, Rittika Sen, Supriyo Dutta", dir: "Ravi Kinagi", boxOffice: "৳5Cr", year: "2025", videoUrl: "https://youtu.be/9-jaIj6BZMw?si=Cgc5fwv98gPEdxDO" },
+    { id: 12, title: "Jongli", cat: "Bangla", img: "movie9.jpg", actor: "Siam Ahmed. Shobnom Bubly. Prarthana Fardin Dighi", dir: "RAAHIM ", boxOffice: "৳8Cr", year: "2026", videoUrl: "https://youtu.be/voDQ0RjBC3M?si=x3mpQkNT1yDix2Ax" },
+    { id: 13, title: "Captain Miller", cat: "SouthIndian", img: "movie1.jpg", actor: "Dhanush | Shiva Rajkumar | Priyanka Mohan | Aditi Balan", dir: "Arun Matheswaran", boxOffice: "$500M", year: "2024", videoUrl: "https://youtu.be/sfJ9_fermCQ?si=IxKBEA4imYruNI_z" },
+    { id: 14, title: "Bhoothnath 3", cat: "SouthIndian", img: "movie2.png", actor: "Amitabh Bachchan, Dhanush, Juhi Chawla", dir: "Director Y", boxOffice: "$300M", year: "2026", videoUrl: "https://youtu.be/wTQNBrbFrR8?si=A-pjskrJDOrLXNoQ" },
+    { id: 15, title: "BRAHMASTRA", cat: "SouthIndian", img: "movie3.png", actor: "Prabhas | Rashi Khanna", dir: "Prabhas", boxOffice: "$700M", year: "2026", videoUrl: "https://youtu.be/wvLNyQ-deZg?si=6tX6j670hiNjxGXw" },
+    { id: 16, title: "ODELA 3", cat: "SouthIndian", img: "movie16.png", actor: "Tamannaah Bhatia & Vasishta N", dir: "Director Y", boxOffice: "$300M", year: "2026", videoUrl: "https://youtu.be/wTQNBrbFrR8?si=A-pjskrJDOrLXNoQ" },
+    { id: 17, title: "Nayi Shuruwat", cat: "SouthIndian", img: "movie17.png", actor: "Sanya Malhotra & Others", dir: "NovaHit Cinema", boxOffice: "$300M", year: "2026", videoUrl: "https://youtu.be/1kmi4lX1gPs?si=10cjVmcxjxrRK_wG" },
+    { id: 18, title: "Paradise", cat: "SouthIndian", img: "movie18.png", actor: "Nani & Mrunal", dir: "RegalFlix", boxOffice: "$300M", year: "2026", videoUrl: "https://youtu.be/eARb-ofgQns?si=sSZ539Vu8gS4cZVm" }
+];
+
+let movieOrder = (() => {
+    const stored = localStorage.getItem('movieOrder');
+    if (stored) {
+        try {
+            const parsed = JSON.parse(stored);
+            const validIds = parsed.filter(id => movieData.some(m => m.id === id));
+            const allIds = movieData.map(m => m.id);
+            const missingIds = allIds.filter(id => !validIds.includes(id));
+            return [...validIds, ...missingIds];
+        } catch(e) {
+            return movieData.map(m => m.id);
+        }
+    }
+    return movieData.map(m => m.id);
+})();
+
+function renderApp() {
+    const container = document.getElementById('category-container');
+    container.innerHTML = '';
+    const categories = ["SouthIndian", "Hindi", "Bangla"];
+    const sortedMovies = movieOrder.map(id => movieData.find(m => m.id === id)).filter(m => m !== undefined);
+
+            categories.forEach(cat => {
+                const catSection = document.createElement('div');
+                catSection.className = 'category-section';
+                catSection.innerHTML = `<h2 class="category-title">${cat}</h2>`;
+                const grid = document.createElement('div');
+                grid.className = 'movie-grid';
+
+                const catMovies = sortedMovies.filter(m => m.cat === cat);
+                catMovies.forEach(movie => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.innerHTML = `<img src="${movie.img}" class="poster" alt="${movie.title}">`;
+                    card.onclick = () => openDetails(movie.id);
+                    grid.appendChild(card);
+                });
+                catSection.appendChild(grid);
+                container.appendChild(catSection);
+            });
+        }
+
+        function openDetails(id) {
+            const movie = movieData.find(m => m.id === id);
+            const detailsPage = document.getElementById('details-page');
+            const detailsInfo = document.getElementById('movie-details-info');
+
+            // Set content with the movie's specific videoUrl
+            detailsInfo.innerHTML = `
+                <div class="details-top">
+                    <img src="${movie.img}" class="details-poster">
+                    <div class="watch-section">
+                        <a href="${movie.videoUrl}" target="_blank" class="watch-now-btn">Watching Now</a>
+                        <ul class="info-list">
+                            <li><b>Name</b> ${movie.title}</li>
+                            <li><b>Actors</b> ${movie.actor}</li>
+                            <li><b>Director</b> ${movie.dir}</li>
+                            <li><b>Earnings</b> ${movie.boxOffice}</li>
+                            <li><b>Released</b> ${movie.year}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            // LocalStorage Logic: Move clicked movie to the top (front)
+            movieOrder = movieOrder.filter(mid => mid !== id);
+            movieOrder.unshift(id);
+            localStorage.setItem('movieOrder', JSON.stringify(movieOrder));
+
+            // Load Recommended
+            const moreGrid = document.getElementById('more-movies-grid');
+            moreGrid.innerHTML = '';
+            movieData.filter(m => m.id !== id).slice(0, 6).forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.innerHTML = `<img src="${m.img}" class="poster">`;
+                card.onclick = () => openDetails(m.id);
+                moreGrid.appendChild(card);
+            });
+
+            detailsPage.style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function closeDetails() {
+            document.getElementById('details-page').style.display = 'none';
+            renderApp();
+        }
+
+        // --- Ad Logic Start ---
+        function startAutoAds() {
+            setInterval(() => {
+                if (typeof show_10993519 === 'function') {
+                    show_10993519().then(() => {
+                        console.log('User viewed auto interstitial ad');
+                    }).catch(e => console.log('Ad skipped/error'));
+                }
+            }, 15000); // 15 Seconds
+        }
+
+        function showPopupAd() {
+            if (typeof show_10993519 === 'function') {
+                show_10993519('pop').then(() => {
+                    console.log('Popup ad rewarded');
+                }).catch(e => console.log('Popup error'));
+            }
+        }
+
+        window.onload = () => {
+            renderApp();
+            startAutoAds();
+        };
+        // --- Ad Logic End ---
+    </script>
+</body>
+</html>
